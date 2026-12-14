@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ratelimiter-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ratelimiter}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ratelimiter_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-ratelimiter}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ratelimiter} -d ${POSTGRES_DB:-ratelimiter}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: ratelimiter-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ratelimiter-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-ratelimiter}:${POSTGRES_PASSWORD:-ratelimiter_secret}@postgres:5432/${POSTGRES_DB:-ratelimiter}
+      SYNC_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ratelimiter}:${POSTGRES_PASSWORD:-ratelimiter_secret}@postgres:5432/${POSTGRES_DB:-ratelimiter}
+      REDIS_URL: redis://redis:6379/0
+      DEFAULT_FAILURE_MODE: fail_open
+      CORS_ORIGINS: '["http://localhost:3000","http://localhost:5173"]'
+      SEED_DEMO_DATA: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ratelimiter-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

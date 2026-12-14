@@ -1,0 +1,83 @@
+name: Gatekeeper CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ratelimiter
+          POSTGRES_PASSWORD: ratelimiter_secret
+          POSTGRES_DB: ratelimiter_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ratelimiter -d ratelimiter_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Alembic migrations against Postgres
+        env:
+          DATABASE_URL: postgresql+asyncpg://ratelimiter:ratelimiter_secret@localhost:5432/ratelimiter_test
+          SYNC_DATABASE_URL: postgresql+psycopg2://ratelimiter:ratelimiter_secret@localhost:5432/ratelimiter_test
+        run: alembic upgrade head
+
+      - name: Run pytest suite (Lua atomicity, middleware, CRUD, alerts)
+        env:
+          REDIS_URL: redis://localhost:6379/0
+        run: pytest -v --cov=app --cov-report=term-missing
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies and build production bundle
+        run: |
+          npm install
+          npm run build

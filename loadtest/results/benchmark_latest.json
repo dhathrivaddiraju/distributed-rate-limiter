@@ -1,0 +1,135 @@
+{
+  "baseline_limiter_off": {
+    "pattern": "baseline_off",
+    "total_requests": 1820,
+    "allowed_200": 1820,
+    "blocked_429": 0,
+    "other_errors": 0,
+    "duration_sec": 3.96,
+    "rps": 459.59,
+    "projected_daily_requests": 39708576,
+    "block_rate_pct": 0.0,
+    "abuse_block_rate_pct": 0.0,
+    "p50_ms": 22.097,
+    "p95_ms": 113.05,
+    "p99_ms": 169.72,
+    "mean_ms": 35.579,
+    "per_tenant": {
+      "Bench Enterprise Steady 75122": {
+        "pattern": "steady",
+        "total": 720,
+        "allowed_200": 720,
+        "blocked_429": 0,
+        "errors": 0,
+        "block_rate_pct": 0.0,
+        "p50_ms": 13.411,
+        "p95_ms": 88.615,
+        "p99_ms": 164.356
+      },
+      "Bench Pro Bursty 75122": {
+        "pattern": "bursty",
+        "total": 300,
+        "allowed_200": 300,
+        "blocked_429": 0,
+        "errors": 0,
+        "block_rate_pct": 0.0,
+        "p50_ms": 38.129,
+        "p95_ms": 128.803,
+        "p99_ms": 168.625
+      },
+      "Bench Abusive Flood 75122": {
+        "pattern": "abuse",
+        "total": 800,
+        "allowed_200": 800,
+        "blocked_429": 0,
+        "errors": 0,
+        "block_rate_pct": 0.0,
+        "p50_ms": 22.366,
+        "p95_ms": 115.341,
+        "p99_ms": 171.683
+      }
+    }
+  },
+  "enforced_limiter_on": {
+    "pattern": "enforced_on",
+    "total_requests": 1820,
+    "allowed_200": 835,
+    "blocked_429": 985,
+    "other_errors": 0,
+    "duration_sec": 3.786,
+    "rps": 480.69,
+    "projected_daily_requests": 41531616,
+    "block_rate_pct": 54.12,
+    "abuse_block_rate_pct": 97.5,
+    "p50_ms": 16.354,
+    "p95_ms": 119.611,
+    "p99_ms": 208.62,
+    "mean_ms": 33.63,
+    "per_tenant": {
+      "Bench Enterprise Steady 75122": {
+        "pattern": "steady",
+        "total": 720,
+        "allowed_200": 720,
+        "blocked_429": 0,
+        "errors": 0,
+        "block_rate_pct": 0.0,
+        "p50_ms": 8.925,
+        "p95_ms": 104.812,
+        "p99_ms": 214.088
+      },
+      "Bench Pro Bursty 75122": {
+        "pattern": "bursty",
+        "total": 300,
+        "allowed_200": 95,
+        "blocked_429": 205,
+        "errors": 0,
+        "block_rate_pct": 68.33,
+        "p50_ms": 34.497,
+        "p95_ms": 136.142,
+        "p99_ms": 209.585
+      },
+      "Bench Abusive Flood 75122": {
+        "pattern": "abuse",
+        "total": 800,
+        "allowed_200": 20,
+        "blocked_429": 780,
+        "errors": 0,
+        "block_rate_pct": 97.5,
+        "p50_ms": 16.848,
+        "p95_ms": 112.297,
+        "p99_ms": 185.6
+      }
+    }
+  },
+  "overhead": {
+    "p50_delta_ms": -5.743,
+    "p95_delta_ms": 6.561,
+    "p99_delta_ms": 38.9,
+    "internal_avg_ms": 2.287,
+    "internal_p95_ms": 1.001,
+    "sequential_http": {
+      "off_p50_ms": 2.37,
+      "off_p95_ms": 2.999,
+      "off_p99_ms": 3.12,
+      "on_p50_ms": 4.332,
+      "on_p95_ms": 5.603,
+      "on_p99_ms": 5.939,
+      "p50_overhead_ms": 1.962,
+      "p95_overhead_ms": 2.604,
+      "p99_overhead_ms": 2.819
+    }
+  },
+  "overview": {
+    "total_requests": 1970,
+    "allowed_requests": 985,
+    "blocked_requests": 985,
+    "block_rate_pct": 50.0,
+    "active_tenants": 7,
+    "active_alerts": 2,
+    "avg_overhead_ms": 2.287,
+    "p95_overhead_ms": 1.001,
+    "redis_status": "healthy",
+    "limiter_enabled": true,
+    "default_failure_mode": "fail_open"
+  }
+}
